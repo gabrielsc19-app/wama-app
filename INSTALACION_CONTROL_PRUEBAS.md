@@ -2,8 +2,9 @@
 
 ## Resultado
 
-El panel `/admin/control` queda asociado al correo maestro
-`gabrielsc.19@gmail.com` y protegido por `WAMA_OWNER_CONTROL_SECRET`.
+El panel `/admin/control` queda asociado temporalmente al correo maestro
+`gabrielsc.19@gmail.com`. Utiliza la misma sesión iniciada en WAMA y no requiere
+una contraseña interna adicional.
 
 Permite:
 
@@ -23,18 +24,7 @@ y presionar **Run**.
 
 Este paso debe realizarse antes de publicar los archivos nuevos.
 
-## 2. Configurar la clave en Vercel
-
-Abrir **Vercel → proyecto WAMA → Settings → Environment Variables** y crear o
-confirmar:
-
-`WAMA_OWNER_CONTROL_SECRET`
-
-Usar una clave larga y privada. Habilitarla para Production, Preview y
-Development. No escribir esa clave dentro del código ni compartirla con
-usuarios de empresas clientes.
-
-## 3. Reemplazar archivos
+## 2. Reemplazar archivos
 
 Copiar conservando exactamente estas rutas:
 
@@ -43,7 +33,7 @@ Copiar conservando exactamente estas rutas:
 - `src/lib/server/moduleAccess.ts`
 - `supabase/migrations/202609140001_master_trial_control.sql`
 
-## 4. Validar en el computador
+## 3. Validar en el computador
 
 Desde `C:\Users\gabri\wama-app` ejecutar:
 
@@ -52,7 +42,7 @@ npm install
 npm run build
 ```
 
-## 5. Publicar
+## 4. Publicar
 
 Si el build termina correctamente:
 
@@ -64,11 +54,11 @@ git push
 
 Vercel realizará el despliegue automáticamente.
 
-## 6. Probar
+## 5. Probar
 
 1. Abrir `https://wamaapp.com/admin/control`.
 2. Confirmar que aparece `gabrielsc.19@gmail.com`.
-3. Ingresar la clave configurada en Vercel.
+3. Confirmar que las empresas se cargan automáticamente, sin otra contraseña.
 4. Elegir una empresa vencida.
 5. Presionar **Gestionar prueba**.
 6. Probar `+7 días` o una fecha personalizada.

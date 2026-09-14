@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { getWamaAdmin } from "../../../../src/lib/server/wamaAdmin";
+import {
+  getWamaAdmin,
+  requireWamaUser,
+} from "../../../../src/lib/server/wamaAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,26 +21,16 @@ function isExpenseModule(
 
 const MASTER_EMAIL = "gabrielsc.19@gmail.com";
 
-function authorize(request: Request) {
-  const expected = process.env.WAMA_OWNER_CONTROL_SECRET;
-  const supplied = request.headers.get("x-wama-owner-secret");
-  const suppliedEmail = request.headers
-    .get("x-wama-owner-email")
-    ?.trim()
-    .toLowerCase();
-  if (!expected) throw new Error("Falta configurar WAMA_OWNER_CONTROL_SECRET.");
-  if (
-    !supplied ||
-    supplied !== expected ||
-    suppliedEmail !== MASTER_EMAIL
-  )
-    throw new Error("UNAUTHORIZED");
-  return MASTER_EMAIL;
+async function authorize(request: Request) {
+  const user = await requireWamaUser(request);
+  const email = user.email?.trim().toLowerCase();
+  if (email !== MASTER_EMAIL) throw new Error("UNAUTHORIZED");
+  return email;
 }
 
 export async function GET(request: Request) {
   try {
-    authorize(request);
+    await authorize(request);
     const admin = getWamaAdmin();
 
     const { data: tenants, error } = await admin
@@ -157,7 +150,7 @@ type UpdateBody = {
 
 export async function PATCH(request: Request) {
   try {
-    const adminEmail = authorize(request);
+    const adminEmail = await authorize(request);
     const body = (await request.json()) as UpdateBody;
     if (!body.tenantId || !body.action)
       throw new Error("Faltan tenantId o action.");

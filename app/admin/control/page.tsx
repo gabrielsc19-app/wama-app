@@ -6,12 +6,12 @@ import {
   Building2,
   ChevronDown,
   CircleDollarSign,
-  KeyRound,
   LogOut,
   RefreshCw,
   ShieldCheck,
   Users,
 } from "lucide-react";
+import { supabase } from "../../lib/supabase";
 
 type License = {
   id: string;
@@ -85,7 +85,6 @@ const daysUntil = (value: string | null) =>
   value ? Math.ceil((new Date(value).getTime() - Date.now()) / 86400000) : null;
 
 export default function WamaControlCenter() {
-  const [secret, setSecret] = useState("");
   const [connected, setConnected] = useState(false);
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(false);
@@ -97,21 +96,17 @@ export default function WamaControlCenter() {
   const [open, setOpen] = useState<string | null>(null);
   const [paymentTenant, setPaymentTenant] = useState<Tenant | null>(null);
   const [trialTenant, setTrialTenant] = useState<Tenant | null>(null);
-  useEffect(() => {
-    const saved = sessionStorage.getItem("wamaOwnerSecret") || "";
-    setSecret(saved);
-    if (saved) void load(saved);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const load = useCallback(
-    async (value = secret) => {
-      if (!value) return;
+  const load = useCallback(async () => {
       setLoading(true);
       setError("");
       try {
+        const { data: authData } = await supabase.auth.getSession();
+        const token = authData.session?.access_token;
+        if (!token)
+          throw new Error("Sesión caducada. Vuelve a iniciar sesión en WAMA.");
         const response = await fetch("/api/platform/tenants", {
           headers: {
-            "x-wama-owner-secret": value,
-            "x-wama-owner-email": MASTER_EMAIL,
+            Authorization: `Bearer ${token}`,
           },
           cache: "no-store",
         });
@@ -120,16 +115,16 @@ export default function WamaControlCenter() {
           throw new Error(data.error || "No se pudieron cargar las empresas.");
         setTenants(data.tenants || []);
         setConnected(true);
-        sessionStorage.setItem("wamaOwnerSecret", value);
       } catch (e) {
         setConnected(false);
         setError(e instanceof Error ? e.message : "Error inesperado.");
       } finally {
         setLoading(false);
       }
-    },
-    [secret],
-  );
+    }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
   async function action(
     tenantId: string,
     body: Record<string, unknown>,
@@ -143,12 +138,15 @@ export default function WamaControlCenter() {
     setError("");
     setNotice("");
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token)
+        throw new Error("Sesión caducada. Vuelve a iniciar sesión en WAMA.");
       const response = await fetch("/api/platform/tenants", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-wama-owner-secret": secret,
-          "x-wama-owner-email": MASTER_EMAIL,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ tenantId, ...body }),
       });
@@ -156,7 +154,7 @@ export default function WamaControlCenter() {
       if (!response.ok)
         throw new Error(data.error || "No se pudo aplicar el cambio.");
       setNotice(message);
-      await load(secret);
+      await load();
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error inesperado.");
@@ -165,12 +163,9 @@ export default function WamaControlCenter() {
       setBusy("");
     }
   }
-  function logout() {
-    sessionStorage.removeItem("wamaOwnerSecret");
-    setSecret("");
-    setConnected(false);
-    setTenants([]);
-    setNotice("Sesión interna cerrada.");
+  async function logout() {
+    await supabase.auth.signOut();
+    window.location.href = "/login";
   }
   const filtered = useMemo(
     () =>
@@ -236,27 +231,16 @@ export default function WamaControlCenter() {
                 ● Sesión activa
               </span>
             )}
-            <input
-              type="email"
-              value={MASTER_EMAIL}
-              readOnly
-              aria-label="Correo maestro autorizado"
-              className="min-w-64 rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-[#AEB6BF] outline-none"
-            />
-            <input
-              type="password"
-              value={secret}
-              onChange={(e) => setSecret(e.target.value)}
-              placeholder="Clave interna WAMA"
-              className="min-w-64 rounded-xl border border-white/10 bg-white/[.05] px-4 py-3 outline-none focus:border-[#00E5D6]"
-            />
+            <span className="min-w-64 rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-sm text-[#AEB6BF]">
+              {MASTER_EMAIL}
+            </span>
             <button
-              onClick={() => load()}
-              disabled={loading || !secret}
+              onClick={load}
+              disabled={loading}
               className="inline-flex items-center gap-2 rounded-xl bg-[#00E5D6] px-5 py-3 font-black text-[#071011] disabled:opacity-50"
             >
-              <KeyRound size={17} />
-              {loading ? "Cargando…" : connected ? "Actualizar" : "Ingresar"}
+              <RefreshCw size={17} />
+              {loading ? "Cargando…" : "Actualizar"}
             </button>
             {connected && (
               <button
@@ -571,7 +555,7 @@ export default function WamaControlCenter() {
             )}
             {!connected && (
               <p className="p-10 text-center text-[#8F99A5]">
-                Ingresa con la clave interna para cargar y administrar las
+                Inicia sesión con {MASTER_EMAIL} para cargar y administrar las
                 empresas.
               </p>
             )}
