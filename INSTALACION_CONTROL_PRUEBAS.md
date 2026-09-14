@@ -3,7 +3,7 @@
 ## Resultado
 
 El panel `/admin/control` queda asociado al correo maestro
-`contacto@wamaapp.com` y protegido por `WAMA_OWNER_CONTROL_SECRET`.
+`gabrielsc.19@gmail.com` y protegido por `WAMA_OWNER_CONTROL_SECRET`.
 
 Permite:
 
@@ -67,7 +67,7 @@ Vercel realizará el despliegue automáticamente.
 ## 6. Probar
 
 1. Abrir `https://wamaapp.com/admin/control`.
-2. Confirmar que aparece `contacto@wamaapp.com`.
+2. Confirmar que aparece `gabrielsc.19@gmail.com`.
 3. Ingresar la clave configurada en Vercel.
 4. Elegir una empresa vencida.
 5. Presionar **Gestionar prueba**.

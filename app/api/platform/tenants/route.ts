@@ -16,7 +16,7 @@ function isExpenseModule(
   );
 }
 
-const MASTER_EMAIL = "contacto@wamaapp.com";
+const MASTER_EMAIL = "gabrielsc.19@gmail.com";
 
 function authorize(request: Request) {
   const expected = process.env.WAMA_OWNER_CONTROL_SECRET;

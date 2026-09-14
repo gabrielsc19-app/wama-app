@@ -73,7 +73,7 @@ const plusDays = (days: number) => {
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
 };
-const MASTER_EMAIL = "contacto@wamaapp.com";
+const MASTER_EMAIL = "gabrielsc.19@gmail.com";
 const date = (value?: string | null) =>
   value ? new Date(value).toLocaleDateString("es-CL") : "—";
 const expires = (t: Tenant) =>
