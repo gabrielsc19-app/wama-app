@@ -76,7 +76,7 @@ export async function requireModuleAccess(request: Request, moduleKey: Commercia
 export function moduleAccessError(error: unknown, moduleName = "este módulo") {
   const message = error instanceof Error ? error.message : "No fue posible completar la solicitud.";
   if (message === "UNAUTHORIZED") return { message: "Sesión caducada. Vuelve a iniciar sesión.", status: 401 };
-  if (message === "MODULE_TRIAL_EXPIRED") return { message: `La prueba de ${moduleName} terminó. Activa la licencia para continuar.`, status: 402 };
+  if (message === "MODULE_TRIAL_EXPIRED") return { message: `El periodo de prueba de ${moduleName} finalizó. Solicita una extensión o activa la suscripción para continuar.`, status: 402 };
   if (message === "MODULE_INACTIVE") return { message: `${moduleName} no está activo para esta empresa.`, status: 403 };
   if (message === "MODULE_FORBIDDEN") return { message: `No tienes una licencia activa de ${moduleName}.`, status: 403 };
   if (message === "MODULE_OWNER_REPAIR_FAILED") return { message: `${moduleName} está activo, pero no fue posible sincronizar el acceso del owner.`, status: 500 };

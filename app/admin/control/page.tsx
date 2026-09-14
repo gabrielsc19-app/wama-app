@@ -73,13 +73,7 @@ const plusDays = (days: number) => {
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
 };
-const extendTrialDate = (current?: string | null) => {
-  const now = new Date();
-  const currentDate = current ? new Date(current) : now;
-  const base = currentDate.getTime() > now.getTime() ? currentDate : now;
-  base.setDate(base.getDate() + 15);
-  return base.toISOString();
-};
+const MASTER_EMAIL = "contacto@wamaapp.com";
 const date = (value?: string | null) =>
   value ? new Date(value).toLocaleDateString("es-CL") : "—";
 const expires = (t: Tenant) =>
@@ -102,6 +96,7 @@ export default function WamaControlCenter() {
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<string | null>(null);
   const [paymentTenant, setPaymentTenant] = useState<Tenant | null>(null);
+  const [trialTenant, setTrialTenant] = useState<Tenant | null>(null);
   useEffect(() => {
     const saved = sessionStorage.getItem("wamaOwnerSecret") || "";
     setSecret(saved);
@@ -114,7 +109,10 @@ export default function WamaControlCenter() {
       setError("");
       try {
         const response = await fetch("/api/platform/tenants", {
-          headers: { "x-wama-owner-secret": value },
+          headers: {
+            "x-wama-owner-secret": value,
+            "x-wama-owner-email": MASTER_EMAIL,
+          },
           cache: "no-store",
         });
         const data = await response.json();
@@ -150,6 +148,7 @@ export default function WamaControlCenter() {
         headers: {
           "Content-Type": "application/json",
           "x-wama-owner-secret": secret,
+          "x-wama-owner-email": MASTER_EMAIL,
         },
         body: JSON.stringify({ tenantId, ...body }),
       });
@@ -237,6 +236,13 @@ export default function WamaControlCenter() {
                 ● Sesión activa
               </span>
             )}
+            <input
+              type="email"
+              value={MASTER_EMAIL}
+              readOnly
+              aria-label="Correo maestro autorizado"
+              className="min-w-64 rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-[#AEB6BF] outline-none"
+            />
             <input
               type="password"
               value={secret}
@@ -346,8 +352,7 @@ export default function WamaControlCenter() {
                     .reduce((n, l) => n + l.monthlyTotalUsd, 0);
                   const due = expires(t);
                   const rowBusy = busy.startsWith(`${t.id}:`);
-                  const isTrial =
-                    t.status === "trial" || t.billing_status === "trial";
+                  const canManageTrial = t.billing_status !== "paid";
                   return (
                     <>
                       <tr
@@ -372,24 +377,13 @@ export default function WamaControlCenter() {
                         <td>{date(due)}</td>
                         <td>
                           <div className="flex justify-end gap-2">
-                            {isTrial && (
+                            {canManageTrial && (
                               <button
                                 disabled={rowBusy}
-                                onClick={() =>
-                                  action(
-                                    t.id,
-                                    {
-                                      action: "extend_trial",
-                                      trialEndsAt: extendTrialDate(
-                                        t.trial_ends_at,
-                                      ),
-                                    },
-                                    `${t.name}: prueba extendida por 15 días.`,
-                                  )
-                                }
+                                onClick={() => setTrialTenant(t)}
                                 className="rounded-lg border border-[#00E5D6]/35 px-3 py-2 text-xs font-black text-[#8EFFF6] disabled:opacity-50"
                               >
-                                +15 días de prueba
+                                Gestionar prueba
                               </button>
                             )}
                             <button
@@ -599,8 +593,114 @@ export default function WamaControlCenter() {
             }}
           />
         )}
+        {trialTenant && (
+          <TrialDialog
+            tenant={trialTenant}
+            busy={busy.startsWith(`${trialTenant.id}:`)}
+            onClose={() => setTrialTenant(null)}
+            onSave={async (body, description) => {
+              const saved = await action(
+                trialTenant.id,
+                { action: "extend_trial", ...body },
+                `${trialTenant.name}: prueba ${description}.`,
+              );
+              if (saved) setTrialTenant(null);
+              return saved;
+            }}
+          />
+        )}
       </div>
     </main>
+  );
+}
+
+function TrialDialog({
+  tenant,
+  busy,
+  onClose,
+  onSave,
+}: {
+  tenant: Tenant;
+  busy: boolean;
+  onClose: () => void;
+  onSave: (
+    body: Record<string, unknown>,
+    description: string,
+  ) => Promise<boolean>;
+}) {
+  const [customDate, setCustomDate] = useState(plusDays(15));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="w-full max-w-xl rounded-3xl border border-white/15 bg-[#111519] p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[.18em] text-[#00E5D6]">
+              Reactivar o extender prueba
+            </p>
+            <h3 className="mt-2 text-2xl font-black">{tenant.name}</h3>
+            <p className="mt-1 text-sm text-[#9DA6B1]">
+              Vencimiento actual: {date(tenant.trial_ends_at)}. La extensión se
+              cuenta desde hoy si la prueba ya venció.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-white/10 px-3 py-2"
+          >
+            Cerrar
+          </button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          {[7, 15, 30].map((days) => (
+            <button
+              key={days}
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                onSave(
+                  { extensionDays: days },
+                  `extendida por ${days} días`,
+                )
+              }
+              className="rounded-xl border border-[#00E5D6]/35 bg-[#00E5D6]/10 px-3 py-4 text-sm font-black text-[#8EFFF6] disabled:opacity-50"
+            >
+              +{days} días
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <Field label="O seleccionar fecha personalizada">
+            <input
+              type="date"
+              min={today()}
+              value={customDate}
+              onChange={(event) => setCustomDate(event.target.value)}
+            />
+          </Field>
+          <button
+            type="button"
+            disabled={busy || !customDate}
+            onClick={() =>
+              onSave(
+                {
+                  trialEndsAt: new Date(
+                    `${customDate}T23:59:59.999`,
+                  ).toISOString(),
+                },
+                `reactivada hasta el ${new Date(`${customDate}T12:00:00`).toLocaleDateString("es-CL")}`,
+              )
+            }
+            className="mt-4 w-full rounded-xl bg-[#00E5D6] px-5 py-3 font-black text-black disabled:opacity-50"
+          >
+            {busy ? "Guardando…" : "Aplicar fecha personalizada"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 function Status({ value }: { value: string }) {

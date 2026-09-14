@@ -16,11 +16,23 @@ function isExpenseModule(
   );
 }
 
+const MASTER_EMAIL = "contacto@wamaapp.com";
+
 function authorize(request: Request) {
   const expected = process.env.WAMA_OWNER_CONTROL_SECRET;
   const supplied = request.headers.get("x-wama-owner-secret");
+  const suppliedEmail = request.headers
+    .get("x-wama-owner-email")
+    ?.trim()
+    .toLowerCase();
   if (!expected) throw new Error("Falta configurar WAMA_OWNER_CONTROL_SECRET.");
-  if (!supplied || supplied !== expected) throw new Error("UNAUTHORIZED");
+  if (
+    !supplied ||
+    supplied !== expected ||
+    suppliedEmail !== MASTER_EMAIL
+  )
+    throw new Error("UNAUTHORIZED");
+  return MASTER_EMAIL;
 }
 
 export async function GET(request: Request) {
@@ -132,6 +144,7 @@ type UpdateBody = {
   licenseId?: string;
   licenseStatus?: "trial" | "active" | "suspended" | "cancelled";
   extraSeatBlocks?: number;
+  extensionDays?: 7 | 15 | 30;
   trialEndsAt?: string | null;
   amountUsd?: number;
   paidAt?: string;
@@ -144,7 +157,7 @@ type UpdateBody = {
 
 export async function PATCH(request: Request) {
   try {
-    authorize(request);
+    const adminEmail = authorize(request);
     const body = (await request.json()) as UpdateBody;
     if (!body.tenantId || !body.action)
       throw new Error("Faltan tenantId o action.");
@@ -191,16 +204,48 @@ export async function PATCH(request: Request) {
     }
 
     if (body.action === "extend_trial") {
-      if (!body.trialEndsAt)
-        throw new Error(
-          "No se pudo calcular el nuevo vencimiento de la prueba.",
-        );
+      const allowedDays = [7, 15, 30];
+      let trialEndsAt = body.trialEndsAt ?? null;
+
+      if (body.extensionDays !== undefined) {
+        if (!allowedDays.includes(body.extensionDays))
+          throw new Error("La extensión debe ser de 7, 15 o 30 días.");
+
+        const { data: tenant, error: tenantError } = await admin
+          .from("wama_tenants")
+          .select("trial_ends_at")
+          .eq("id", body.tenantId)
+          .single();
+        if (tenantError || !tenant)
+          throw new Error("No se encontró la empresa seleccionada.");
+
+        const currentEnd = tenant.trial_ends_at
+          ? new Date(tenant.trial_ends_at)
+          : new Date();
+        const base =
+          Number.isFinite(currentEnd.getTime()) && currentEnd.getTime() > Date.now()
+            ? currentEnd
+            : new Date();
+        base.setUTCDate(base.getUTCDate() + body.extensionDays);
+        trialEndsAt = base.toISOString();
+      }
+
+      if (!trialEndsAt)
+        throw new Error("Selecciona 7, 15, 30 días o una fecha personalizada.");
+
+      const parsedTrialEnd = new Date(trialEndsAt);
+      if (
+        !Number.isFinite(parsedTrialEnd.getTime()) ||
+        parsedTrialEnd.getTime() <= Date.now()
+      )
+        throw new Error("La nueva fecha de prueba debe ser posterior a hoy.");
+
       const { error } = await admin
         .from("wama_tenants")
         .update({
           status: "trial",
           billing_status: "trial",
-          trial_ends_at: body.trialEndsAt,
+          trial_ends_at: trialEndsAt,
           paid_until: null,
           suspended_at: null,
           suspension_reason: null,
@@ -209,11 +254,15 @@ export async function PATCH(request: Request) {
       if (error) throw error;
       const { error: licenseError } = await admin
         .from("wama_tenant_module_licenses")
-        .update({ status: "trial", renews_at: body.trialEndsAt })
+        .update({ status: "trial", renews_at: trialEndsAt })
         .eq("tenant_id", body.tenantId)
-        .in("status", ["trial", "suspended", "pending"]);
+        .neq("status", "cancelled");
       if (licenseError) throw licenseError;
-      metadata = { trial_ends_at: body.trialEndsAt, extension_days: 15 };
+      metadata = {
+        trial_ends_at: trialEndsAt,
+        extension_days: body.extensionDays ?? null,
+        administered_by: adminEmail,
+      };
     }
 
     if (body.action === "mark_paid") {
@@ -303,7 +352,8 @@ export async function PATCH(request: Request) {
       tenant_id: body.tenantId,
       action: body.action,
       reason: body.reason || null,
-      metadata,
+      administered_by: adminEmail,
+      metadata: { ...metadata, administered_by: adminEmail },
     });
     return NextResponse.json({
       ok: true,
