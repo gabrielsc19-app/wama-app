@@ -11,7 +11,7 @@ const inputClass =
 
 const MODULES: Record<ModuleKey, { name: string; description: string }> = {
   sales: { name: "Sales Hub", description: "CRM y oportunidades" },
-  expense: { name: "Expense Hub", description: "Rendiciones de gastos" },
+  expense: { name: "Rendición de gastos", description: "Rendiciones de gastos" },
   operations: { name: "Operations Hub", description: "Casos, alertas y equipos" },
 };
 
@@ -96,7 +96,7 @@ export default function TrialPage() {
 
                 <p className="mt-7 max-w-xl text-lg leading-8 text-[#B7BEC8]">
                   Crea tu empresa una sola vez. Cada módulo cuesta US$10 al mes e
-                  incluye hasta 10 usuarios después de la prueba.
+                  incluye hasta 5 usuarios después de la prueba.
                 </p>
 
                 <div className="mt-9 grid gap-3">
@@ -112,7 +112,7 @@ export default function TrialPage() {
                   <div className="mt-4 grid gap-3 text-sm text-[#D5DADF]">
                     <Benefit text="15 días sin cobro" />
                     <Benefit text="US$10/mes por módulo después del trial" />
-                    <Benefit text="Hasta 10 usuarios incluidos por módulo" />
+                    <Benefit text="Hasta 5 usuarios incluidos por módulo" />
                     <Benefit text="Puedes activar otros módulos después" />
                   </div>
                 </div>
@@ -155,7 +155,7 @@ export default function TrialPage() {
                         </div>
                         <div className="text-right">
                           <strong className="text-lg">US$10/mes</strong>
-                          <p className="text-xs text-[#69717D]">hasta 10 usuarios</p>
+                          <p className="text-xs text-[#69717D]">hasta 5 usuarios</p>
                         </div>
                       </div>
                     </div>
@@ -235,7 +235,7 @@ export default function TrialPage() {
                         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                           <Included text={selected.name} />
                           <Included text="15 días de acceso" />
-                          <Included text="Hasta 10 usuarios" />
+                          <Included text="Hasta 5 usuarios" />
                           <Included text="Owner administrador" />
                         </div>
                       </div>
@@ -290,7 +290,7 @@ function ModuleStep({ onContinue }: { onContinue: (module: ModuleKey) => void })
           onClick={() => onContinue("sales")}
         />
         <ModuleCard
-          name="Expense Hub"
+          name="Rendición de gastos"
           description="Captura de documentos, OCR + IA, rendiciones, revisión y aprobación."
           onClick={() => onContinue("expense")}
         />
@@ -325,7 +325,7 @@ function ModuleCard({
       </div>
       <div className="sm:text-right">
         <strong className="text-lg">US$10/mes</strong>
-        <p className="mt-1 text-xs text-[#69717D]">15 días gratis · hasta 10 usuarios</p>
+        <p className="mt-1 text-xs text-[#69717D]">15 días gratis · hasta 5 usuarios</p>
         <span className="mt-3 inline-flex text-sm font-black text-[#008F87]">Elegir →</span>
       </div>
     </button>

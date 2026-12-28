@@ -1,0 +1,632 @@
+[
+  {
+    "code": "Solicitud 0248",
+    "short": "Operaciones",
+    "name": "Corrección de datos de un cliente",
+    "sub": "Atención al cliente · Prioridad alta",
+    "intro": "Un cliente pide actualizar sus datos antes de recibir una propuesta. Sigue la solicitud desde el primer aviso hasta la validación del cambio.",
+    "roles": [
+      "Solicitante",
+      "Coordinación",
+      "Responsable",
+      "Supervisión",
+      "Gerencia"
+    ],
+    "quick": [
+      "Registrada",
+      "En curso",
+      "Cerrada"
+    ],
+    "actions": [
+      "Asignar solicitud",
+      "Validar y cerrar"
+    ],
+    "notes": [
+      [
+        "09:12 · Solicitud recibida",
+        "Sofía registra el cambio que pidió el cliente."
+      ],
+      [
+        "09:15 · Camila queda a cargo",
+        "Coordinación define quién responde y en qué plazo."
+      ],
+      [
+        "09:48 · Cambio verificado",
+        "Supervisión confirma la corrección y deja constancia."
+      ]
+    ],
+    "expected": [
+      "Asignar la solicitud a una persona.",
+      "Confirmar la corrección y cerrar el caso."
+    ],
+    "options": [
+      "Mantener el cierre",
+      "El cambio no aparece en la propuesta",
+      "El cliente pidió una segunda corrección"
+    ],
+    "action": "Reabrir con motivo",
+    "views": [
+      {
+        "when": "09:12",
+        "flag": "Registrada",
+        "title": "Una solicitud con número de seguimiento",
+        "body": "Sofía recibe el pedido de un cliente por correo. Lo registra para que el equipo sepa qué cambiar y dónde consultar la solicitud original.",
+        "stats": [
+          [
+            "Origen",
+            "Correo"
+          ],
+          [
+            "Prioridad",
+            "Alta"
+          ],
+          [
+            "Respaldo",
+            "1 archivo"
+          ]
+        ],
+        "noteTitle": "Solicitud de Sofía",
+        "note": "“El cliente cambió su dirección de facturación. Por favor, actualícenla antes de emitir la propuesta”.",
+        "action": "Ver asignación"
+      },
+      {
+        "when": "09:15",
+        "flag": "Asignada",
+        "title": "Camila se hace cargo del cambio",
+        "body": "Coordinación asigna la solicitud a Camila. En este ejemplo, el equipo tiene 15 minutos para dar la primera respuesta.",
+        "stats": [
+          [
+            "Asignación",
+            "3 min"
+          ],
+          [
+            "Responsable",
+            "Camila"
+          ],
+          [
+            "Hora límite",
+            "09:27"
+          ]
+        ],
+        "noteTitle": "Instrucción de coordinación",
+        "note": "Verificar la solicitud, actualizar la ficha del cliente y adjuntar el respaldo del cambio.",
+        "action": "Ver resolución"
+      },
+      {
+        "when": "09:42",
+        "flag": "Resuelta",
+        "title": "La corrección está lista para revisar",
+        "body": "Camila respondió a las 09:18. A las 09:42 registra el cambio y adjunta la ficha actualizada. Supervisión todavía debe confirmar el cierre.",
+        "stats": [
+          [
+            "Respuesta",
+            "6 min"
+          ],
+          [
+            "Resolución",
+            "30 min"
+          ],
+          [
+            "Respaldos",
+            "2 archivos"
+          ]
+        ],
+        "noteTitle": "Registro de Camila",
+        "note": "“Verifiqué el correo del cliente y actualicé la dirección de facturación. Adjunto la nueva ficha”.",
+        "action": "Revisar el cierre"
+      },
+      {
+        "when": "09:48",
+        "flag": "Cerrada",
+        "title": "Supervisión confirma la corrección",
+        "body": "La supervisora compara la ficha con la solicitud original y cierra el caso. Si hace falta otro cambio, puede reabrirlo y registrar el motivo.",
+        "stats": [
+          [
+            "Resolución",
+            "09:42"
+          ],
+          [
+            "Validación",
+            "09:48"
+          ],
+          [
+            "Tiempo total",
+            "36 min"
+          ]
+        ],
+        "noteTitle": "Comentario de cierre",
+        "note": "“La dirección coincide con la solicitud. El equipo comercial ya puede preparar la propuesta”.",
+        "action": "Ver resumen de gerencia"
+      },
+      {
+        "when": "09:48",
+        "flag": "Cerrada",
+        "title": "¿Se cumplió el plazo de respuesta?",
+        "body": "Camila respondió 9 minutos antes del límite. La corrección tomó 30 minutos desde el reporte y la revisión sumó otros 6.",
+        "stats": [
+          [
+            "Respuesta",
+            "6 de 15 min"
+          ],
+          [
+            "Hasta el cierre",
+            "36 min"
+          ],
+          [
+            "Respaldos",
+            "2 archivos"
+          ]
+        ],
+        "noteTitle": "Historial de la solicitud",
+        "note": "09:12 Registro · 09:15 Asignación · 09:18 Respuesta · 09:42 Resolución · 09:48 Cierre.",
+        "action": ""
+      },
+      {
+        "when": "10:05",
+        "flag": "Reabierta",
+        "title": "La solicitud conserva su historial",
+        "body": "Camila recibe la solicitud 0248 de vuelta. Puede revisar el motivo y los respaldos del primer cierre antes de continuar.",
+        "stats": [
+          [
+            "Primer cierre",
+            "09:48"
+          ],
+          [
+            "Reapertura",
+            "10:05"
+          ],
+          [
+            "Responsable",
+            "Camila"
+          ]
+        ],
+        "noteTitle": "Motivo registrado",
+        "note": "",
+        "action": "Ver segunda revisión"
+      },
+      {
+        "when": "10:32",
+        "flag": "Cerrada",
+        "title": "El equipo completó la segunda revisión",
+        "body": "Camila verificó los datos, actualizó la propuesta y la adjuntó a las 10:25. Supervisión la revisó y confirmó el cierre a las 10:32.",
+        "stats": [
+          [
+            "Reaperturas",
+            "1"
+          ],
+          [
+            "Tiempo total",
+            "1 h 20 min"
+          ],
+          [
+            "Respaldos",
+            "3 archivos"
+          ]
+        ],
+        "noteTitle": "Historial ampliado",
+        "note": "09:48 Primer cierre · 10:05 Reapertura · 10:25 Nueva versión · 10:32 Cierre final.",
+        "action": ""
+      }
+    ]
+  },
+  {
+    "code": "Rendición 0081",
+    "short": "Gastos",
+    "name": "Traslado a una reunión con un cliente",
+    "sub": "CLP $48.900 · Equipo comercial",
+    "intro": "Una persona solicita el reembolso de un traslado. Revisa el comprobante, sigue la aprobación y prueba qué pasa si falta un antecedente.",
+    "roles": [
+      "Solicitante",
+      "Envío",
+      "Revisión",
+      "Aprobación",
+      "Gerencia"
+    ],
+    "quick": [
+      "Borrador",
+      "En revisión",
+      "Aprobada"
+    ],
+    "actions": [
+      "Enviar a revisión",
+      "Aprobar gasto"
+    ],
+    "notes": [
+      [
+        "11:05 · Comprobante adjunto",
+        "Daniel registra el gasto y el motivo del traslado."
+      ],
+      [
+        "11:08 · Enviada a jefatura",
+        "La jefatura recibe la rendición con su respaldo."
+      ],
+      [
+        "11:24 · Gasto aprobado",
+        "Queda constancia de quién autorizó el gasto y cuándo."
+      ]
+    ],
+    "expected": [
+      "Enviar la rendición con el comprobante.",
+      "Revisar los antecedentes y autorizar el gasto."
+    ],
+    "options": [
+      "Aprobar la rendición",
+      "El comprobante está incompleto",
+      "Falta indicar el motivo del traslado"
+    ],
+    "action": "Solicitar corrección",
+    "views": [
+      {
+        "when": "11:05",
+        "flag": "Borrador",
+        "title": "Daniel registra el traslado",
+        "body": "Al volver de una reunión, Daniel adjunta su comprobante y explica por qué solicita el reembolso.",
+        "stats": [
+          [
+            "Monto",
+            "$48.900"
+          ],
+          [
+            "Moneda",
+            "CLP"
+          ],
+          [
+            "Respaldo",
+            "1 archivo"
+          ]
+        ],
+        "noteTitle": "Motivo",
+        "note": "Traslado de ida y vuelta para presentar una propuesta a un cliente.",
+        "action": "Ver envío"
+      },
+      {
+        "when": "11:08",
+        "flag": "Enviada",
+        "title": "La jefatura recibe la rendición",
+        "body": "Daniel revisa el monto y envía la solicitud. El equipo puede identificar quién debe aprobarla.",
+        "stats": [
+          [
+            "Solicitante",
+            "Daniel"
+          ],
+          [
+            "Área",
+            "Ventas"
+          ],
+          [
+            "Categoría",
+            "Transporte"
+          ]
+        ],
+        "noteTitle": "Detalle enviado",
+        "note": "Rendición 0081 · Traslado a reunión comercial · $48.900.",
+        "action": "Revisar comprobante"
+      },
+      {
+        "when": "11:16",
+        "flag": "En revisión",
+        "title": "¿Coincide el monto con el comprobante?",
+        "body": "La jefatura compara el importe registrado con el respaldo y revisa el motivo del gasto.",
+        "stats": [
+          [
+            "Solicitado",
+            "$48.900"
+          ],
+          [
+            "Comprobante",
+            "$48.900"
+          ],
+          [
+            "Diferencia",
+            "$0"
+          ]
+        ],
+        "noteTitle": "Revisión",
+        "note": "Los montos coinciden. La jefatura aún debe confirmar que los documentos estén completos.",
+        "action": "Ver decisión"
+      },
+      {
+        "when": "11:24",
+        "flag": "Por decidir",
+        "title": "Aprobar o pedir antecedentes",
+        "body": "Elige si corresponde autorizar el gasto o si Daniel debe completar la información antes de seguir.",
+        "stats": [
+          [
+            "Monto",
+            "$48.900"
+          ],
+          [
+            "Categoría",
+            "Transporte"
+          ],
+          [
+            "Revisora",
+            "Paula"
+          ]
+        ],
+        "noteTitle": "Criterio de revisión",
+        "note": "El respaldo debe mostrar el importe completo y el motivo debe justificar el traslado.",
+        "action": "Aprobar y ver resumen"
+      },
+      {
+        "when": "11:24",
+        "flag": "Aprobada",
+        "title": "Paula aprobó la rendición",
+        "body": "Gerencia puede revisar cuánto se autorizó, quién lo hizo y cuánto tardó la revisión. El pago se registra por separado.",
+        "stats": [
+          [
+            "Aprobado",
+            "$48.900"
+          ],
+          [
+            "Desde el envío",
+            "16 min"
+          ],
+          [
+            "Revisora",
+            "Paula"
+          ]
+        ],
+        "noteTitle": "Historial",
+        "note": "11:05 Registro · 11:08 Envío · 11:16 Revisión · 11:24 Aprobación.",
+        "action": ""
+      },
+      {
+        "when": "11:24",
+        "flag": "Observada",
+        "title": "Daniel recibe el motivo de la observación",
+        "body": "La rendición sigue pendiente hasta que Daniel complete los antecedentes y la jefatura vuelva a revisarla.",
+        "stats": [
+          [
+            "Monto",
+            "$48.900"
+          ],
+          [
+            "Aprobado",
+            "$0"
+          ],
+          [
+            "Responsable",
+            "Daniel"
+          ]
+        ],
+        "noteTitle": "Observación",
+        "note": "",
+        "action": "Ver corrección"
+      },
+      {
+        "when": "11:55",
+        "flag": "Aprobada",
+        "title": "La rendición se aprobó tras la corrección",
+        "body": "Daniel completó la información a las 11:42. Paula revisó la nueva versión y autorizó el gasto a las 11:55.",
+        "stats": [
+          [
+            "Aprobado",
+            "$48.900"
+          ],
+          [
+            "Desde el envío",
+            "47 min"
+          ],
+          [
+            "Correcciones",
+            "1"
+          ]
+        ],
+        "noteTitle": "Historial ampliado",
+        "note": "11:24 Observación · 11:42 Reenvío · 11:55 Aprobación.",
+        "action": ""
+      }
+    ]
+  },
+  {
+    "code": "Negocio 0032",
+    "short": "Ventas",
+    "name": "Renovación de un contrato anual",
+    "sub": "CLP $2.400.000 · Sales Hub",
+    "intro": "Un contrato está por vencer. Recorre la oportunidad desde el primer contacto hasta el cierre y prueba cómo cambia el seguimiento si el cliente pide un ajuste.",
+    "roles": [
+      "Oportunidad",
+      "Cotización",
+      "Seguimiento",
+      "Negociación",
+      "Gerencia"
+    ],
+    "quick": [
+      "Abierta",
+      "Cotizada",
+      "Ganada"
+    ],
+    "actions": [
+      "Registrar propuesta",
+      "Confirmar renovación"
+    ],
+    "notes": [
+      [
+        "Lunes · Oportunidad creada",
+        "Andrea registra el próximo vencimiento del contrato."
+      ],
+      [
+        "Martes · Cotización enviada",
+        "Andrea agenda una llamada para el jueves."
+      ],
+      [
+        "Viernes · Contrato renovado",
+        "Andrea registra el cierre por $2.400.000."
+      ]
+    ],
+    "expected": [
+      "Enviar la propuesta y agendar una llamada.",
+      "Confirmar la renovación y registrar el valor final."
+    ],
+    "options": [
+      "El cliente acepta la propuesta",
+      "El cliente pide revisar el alcance",
+      "El cliente solicita otro plazo de pago"
+    ],
+    "action": "Registrar ajuste",
+    "views": [
+      {
+        "when": "Lunes",
+        "flag": "Abierta",
+        "title": "Una renovación que requiere seguimiento",
+        "body": "Andrea identifica un contrato que vence este mes. Registra la oportunidad y acuerda enviar una propuesta.",
+        "stats": [
+          [
+            "Ejecutiva",
+            "Andrea"
+          ],
+          [
+            "Vigencia",
+            "12 meses"
+          ],
+          [
+            "Valor",
+            "$2.400.000"
+          ]
+        ],
+        "noteTitle": "Próxima actividad",
+        "note": "Enviar propuesta de renovación el martes.",
+        "action": "Ver propuesta"
+      },
+      {
+        "when": "Martes",
+        "flag": "Cotizada",
+        "title": "La propuesta queda asociada al cliente",
+        "body": "Andrea registra la cotización anual y agenda una llamada para resolver dudas.",
+        "stats": [
+          [
+            "Monto",
+            "$2.400.000"
+          ],
+          [
+            "Moneda",
+            "CLP"
+          ],
+          [
+            "Seguimiento",
+            "Jueves"
+          ]
+        ],
+        "noteTitle": "Detalle de la propuesta",
+        "note": "Renovación por doce meses con el alcance actual.",
+        "action": "Ver seguimiento"
+      },
+      {
+        "when": "Jueves",
+        "flag": "En revisión",
+        "title": "El cliente ya revisó la cotización",
+        "body": "Durante la llamada, el cliente confirma que dará una respuesta el viernes. Andrea deja registrada la conversación.",
+        "stats": [
+          [
+            "Contacto",
+            "Llamada"
+          ],
+          [
+            "Responsable",
+            "Andrea"
+          ],
+          [
+            "Respuesta",
+            "Viernes"
+          ]
+        ],
+        "noteTitle": "Próxima actividad",
+        "note": "Confirmar la decisión del cliente y actualizar el estado del negocio.",
+        "action": "Ver negociación"
+      },
+      {
+        "when": "Viernes",
+        "flag": "En negociación",
+        "title": "¿El cliente acepta o pide un cambio?",
+        "body": "Elige la respuesta del cliente. Si solicita un ajuste, la oportunidad se mantiene abierta mientras el equipo prepara una nueva propuesta.",
+        "stats": [
+          [
+            "Propuesta",
+            "$2.400.000"
+          ],
+          [
+            "Versión",
+            "1"
+          ],
+          [
+            "Ejecutiva",
+            "Andrea"
+          ]
+        ],
+        "noteTitle": "Criterio de cierre",
+        "note": "Registrar la venta como ganada solo después de recibir la confirmación del cliente.",
+        "action": "Confirmar y ver resumen"
+      },
+      {
+        "when": "Viernes",
+        "flag": "Ganada",
+        "title": "El cliente renovó por un año",
+        "body": "Andrea registra la aceptación. Gerencia puede distinguir el monto del negocio ganado de los montos que siguen en negociación.",
+        "stats": [
+          [
+            "Valor anual",
+            "$2.400.000"
+          ],
+          [
+            "Vigencia",
+            "12 meses"
+          ],
+          [
+            "Propuestas",
+            "1"
+          ]
+        ],
+        "noteTitle": "Historial",
+        "note": "Lunes Apertura · Martes Cotización · Jueves Llamada · Viernes Cierre.",
+        "action": ""
+      },
+      {
+        "when": "Viernes",
+        "flag": "En ajuste",
+        "title": "La oportunidad sigue abierta",
+        "body": "Andrea registra lo que pidió el cliente y acuerda enviar una versión revisada el lunes siguiente.",
+        "stats": [
+          [
+            "Valor en curso",
+            "$2.400.000"
+          ],
+          [
+            "Cerrado",
+            "$0"
+          ],
+          [
+            "Próximo envío",
+            "Lunes"
+          ]
+        ],
+        "noteTitle": "Solicitud del cliente",
+        "note": "",
+        "action": "Ver resultado"
+      },
+      {
+        "when": "Martes",
+        "flag": "Ganada",
+        "title": "El cliente aceptó la segunda versión",
+        "body": "Tras revisar las condiciones, Andrea envió la nueva propuesta el lunes. El cliente confirmó el martes y mantuvo el valor anual.",
+        "stats": [
+          [
+            "Valor anual",
+            "$2.400.000"
+          ],
+          [
+            "Propuestas",
+            "2"
+          ],
+          [
+            "Ajustes",
+            "1"
+          ]
+        ],
+        "noteTitle": "Historial ampliado",
+        "note": "Viernes Solicitud de ajuste · Lunes Nueva propuesta · Martes Renovación.",
+        "action": ""
+      }
+    ]
+  }
+]
